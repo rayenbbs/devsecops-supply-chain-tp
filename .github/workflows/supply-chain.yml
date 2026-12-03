@@ -62,6 +62,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Bandit 1.8.0 crashes on newer Python versions (ast.Num was removed), which silently skips checks.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: SAST - Bandit (fails on HIGH severity)
         run: |
           pip install --quiet bandit==1.8.0
