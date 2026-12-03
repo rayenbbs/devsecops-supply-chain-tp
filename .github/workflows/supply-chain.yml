@@ -43,14 +43,14 @@ jobs:
       - name: Trivy config on the Kubernetes manifests and the Dockerfile (fails on HIGH/CRITICAL)
         run: |
           for dir in k8s app; do
-            docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" config \
+            docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" config \
               --severity HIGH,CRITICAL --exit-code 1 "/src/$dir"
           done
       - name: JSON report for DefectDojo
         if: always()
         run: |
           mkdir -p reports
-          docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" config --format json -o /src/reports/trivy-iac.json /src
+          docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" config --format json -o /src/reports/trivy-iac.json /src
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,9 +69,9 @@ jobs:
           bandit -r app -f json -o reports/bandit.json --severity-level high || { bandit -r app --severity-level high; exit 1; }
       - name: SCA - Trivy fs on the Python dependencies (fails on fixable HIGH/CRITICAL)
         run: |
-          docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" fs --scanners vuln \
+          docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" fs --scanners vuln \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src/app
-          docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" fs --scanners vuln --format json -o /src/reports/trivy-sca.json /src/app
+          docker run --rm -v "$PWD:/src" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" fs --scanners vuln --format json -o /src/reports/trivy-sca.json /src/app
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -99,9 +99,9 @@ jobs:
       - name: Container scan - Trivy image (blocks the push on fixable HIGH/CRITICAL)
         run: |
           mkdir -p reports
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" image \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE:$GITHUB_SHA"
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" "$TRIVY_IMAGE" image \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" -v "$HOME/.cache/trivy:/root/.cache/trivy" "$TRIVY_IMAGE" image \
             --format json -o /reports/trivy-image.json "$IMAGE:$GITHUB_SHA"
       - name: Push and read the immutable digest
         id: push
