@@ -91,7 +91,11 @@ jobs:
       - name: Image name
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/devsecops-tp-app" >> "$GITHUB_ENV"
       - name: Build
-        run: docker build -t "$IMAGE:$GITHUB_SHA" app
+        # The source label links the ghcr.io package to this repository; without it the job token cannot create the package.
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" app
       - name: Container scan - Trivy image (blocks the push on fixable HIGH/CRITICAL)
         run: |
           mkdir -p reports
