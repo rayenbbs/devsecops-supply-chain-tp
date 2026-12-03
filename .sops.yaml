@@ -1,0 +1,5 @@
+creation_rules:
+  # [/\\] accepts the Linux and the Windows path separator.
+  - path_regex: secrets[/\\].*\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1env3r0txyxmgrrua0tgy4tr98c7rrdxlxunvs7fudmdp290cpsqqjka683

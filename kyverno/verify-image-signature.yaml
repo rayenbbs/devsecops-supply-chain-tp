@@ -31,5 +31,6 @@ spec:
                 - keys:
                     publicKeys: |-
                       -----BEGIN PUBLIC KEY-----
-                      PUBLIC KEY OF THE CI PIPELINE (content of cosign.pub)
+                      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAq8BgJXNtV6a2AZCRPtEuKp+DR6n
+                      xQ+yARwo5JixMvwdfJgzVBppxF1h0C4rJsHLpedcBbhx/B9OnThECAVo7A==
                       -----END PUBLIC KEY-----
