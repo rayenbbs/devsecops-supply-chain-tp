@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tp-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tp-app
+  template:
+    metadata:
+      labels:
+        app: tp-app
+    spec:
+      containers:
+        - name: tp-app
+          image: ghcr.io/REPLACE_OWNER/devsecops-tp-app:latest
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsUser: 0
+            privileged: true

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>TP DevSecOps</title></head>
+<body>
+  <h1>TP DevSecOps : Supply Chain</h1>
+  <ul id="items"></ul>
+  <script>
+    fetch("/api/items").then(r => r.json()).then(d => {
+      const ul = document.getElementById("items");
+      d.items.forEach(i => { const li = document.createElement("li"); li.textContent = i.name; ul.appendChild(li); });
+    });
+  </script>
+</body>
+</html>
