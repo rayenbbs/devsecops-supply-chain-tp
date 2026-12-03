@@ -42,8 +42,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trivy config on the Kubernetes manifests and the Dockerfile (fails on HIGH/CRITICAL)
         run: |
-          docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" config \
-            --severity HIGH,CRITICAL --exit-code 1 /src/k8s /src/app
+          for dir in k8s app; do
+            docker run --rm -v "$PWD:/src" "$TRIVY_IMAGE" config \
+              --severity HIGH,CRITICAL --exit-code 1 "/src/$dir"
+          done
       - name: JSON report for DefectDojo
         if: always()
         run: |
