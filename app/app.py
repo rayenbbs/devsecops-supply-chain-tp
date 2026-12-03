@@ -1,8 +1,11 @@
+import os
+
 from flask import Flask, jsonify, send_from_directory
 
-from config import AWS_ACCESS_KEY_ID
-
 app = Flask(__name__, static_folder="static")
+
+# Injected at runtime from the Kubernetes Secret (decrypted from SOPS), never stored in the code.
+STORAGE_API_KEY = os.environ.get("STORAGE_API_KEY", "")
 
 ITEMS = [{"id": 1, "name": "SBOM"}, {"id": 2, "name": "Cosign"}, {"id": 3, "name": "Kyverno"}]
 
@@ -19,4 +22,4 @@ def health():
 
 @app.get("/api/items")
 def items():
-    return jsonify(items=ITEMS, storage_key_configured=bool(AWS_ACCESS_KEY_ID))
+    return jsonify(items=ITEMS, storage_key_configured=bool(STORAGE_API_KEY))

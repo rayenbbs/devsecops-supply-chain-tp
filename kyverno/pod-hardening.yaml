@@ -1,0 +1,64 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pod-hardening
+  annotations:
+    policies.kyverno.io/title: Hardening rules of step 2
+    policies.kyverno.io/description: >-
+      Refuses in tp-app every pod that runs as root, is privileged, can escalate
+      its privileges, writes to its root filesystem, keeps Linux capabilities,
+      has no resource limits, or uses a mutable :latest tag.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: no-root-no-privilege
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [tp-app]
+      validate:
+        message: >-
+          The pod must run as non-root (runAsNonRoot: true, runAsUser > 0), with privileged: false,
+          allowPrivilegeEscalation: false, readOnlyRootFilesystem: true and capabilities.drop: ["ALL"].
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+              =(runAsUser): ">0"
+            containers:
+              - securityContext:
+                  privileged: false
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  =(runAsUser): ">0"
+                  capabilities:
+                    drop: ["ALL"]
+    - name: no-latest-tag
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [tp-app]
+      validate:
+        message: "The image must use an immutable reference (a digest or a version), never :latest or no tag."
+        pattern:
+          spec:
+            containers:
+              - image: "*:* & !*:latest"
+    - name: require-limits
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [tp-app]
+      validate:
+        message: "CPU and memory limits are required."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  limits:
+                    cpu: "?*"
+                    memory: "?*"

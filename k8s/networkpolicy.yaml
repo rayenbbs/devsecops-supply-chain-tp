@@ -1,0 +1,36 @@
+# Zero-trust network: deny everything in the namespace, then open only what the app needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tp-app-allow
+spec:
+  podSelector:
+    matchLabels:
+      app: tp-app
+  policyTypes: [Ingress, Egress]
+  ingress:
+    # Only pods of the same namespace reach the API port.
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # DNS only. The app calls no other service.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

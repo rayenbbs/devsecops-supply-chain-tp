@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: tp-app
+  labels:
+    app: tp-app
 spec:
   replicas: 1
   selector:
@@ -12,11 +14,52 @@ spec:
       labels:
         app: tp-app
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: tp-app
-          image: ghcr.io/REPLACE_OWNER/devsecops-tp-app:latest
+          # Immutable reference. The CI replaces this placeholder digest with the digest it built and signed.
+          image: ghcr.io/REPLACE_OWNER/devsecops-tp-app@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
+          env:
+            - name: STORAGE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tp-app-secrets
+                  key: STORAGE_API_KEY
           securityContext:
-            runAsUser: 0
-            privileged: true
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

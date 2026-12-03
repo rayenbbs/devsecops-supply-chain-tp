@@ -1,0 +1,35 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signature
+  annotations:
+    policies.kyverno.io/title: Images signed by the CI pipeline only
+    policies.kyverno.io/description: >-
+      Every image of a pod in the tp-app namespace must carry a Cosign signature
+      that the public key of the CI pipeline verifies. An image built and pushed
+      by hand has no such signature, so the API server refuses the pod.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: require-cosign-signature
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [tp-app]
+      verifyImages:
+        # "*": every image, from every registry. A developer cannot dodge the rule with another registry.
+        - imageReferences: ["*"]
+          required: true
+          verifyDigest: true
+          # Rewrites a tag into the verified digest, so that the node runs exactly what was verified.
+          mutateDigest: true
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      REPLACED BY scripts/setup.sh WITH THE CONTENT OF cosign.pub
+                      -----END PUBLIC KEY-----

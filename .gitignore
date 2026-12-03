@@ -1,0 +1,10 @@
+# Private keys never enter Git: cosign.key lives in the CI secrets, the age key in ~/.config/sops/age/keys.txt.
+cosign.key
+*.agekey
+keys.txt
+# Decrypted SOPS files.
+secrets/*.plain.yaml
+secrets/*.dec.yaml
+# Scan reports (CI artifacts).
+reports/
+__pycache__/
