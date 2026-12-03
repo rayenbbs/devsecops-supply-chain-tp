@@ -145,7 +145,13 @@ jobs:
         with:
           cluster_name: tp-devsecops
       - name: Install Kyverno and the policies
-        run: bash scripts/install-kyverno.sh
+        run: |
+          # create, not apply: the Kyverno CRDs are too large for the last-applied annotation.
+          kubectl create -f "https://github.com/kyverno/kyverno/releases/download/${KYVERNO_VERSION}/install.yaml"
+          kubectl -n kyverno rollout status deploy/kyverno-admission-controller --timeout=300s
+          kubectl apply -f kyverno/
+          kubectl wait --for=condition=Ready clusterpolicy --all --timeout=120s
+          kubectl get clusterpolicy
       - name: Admission check - an unsigned image is refused (T3 inside the CI)
         run: |
           kubectl apply -f k8s/namespace.yaml

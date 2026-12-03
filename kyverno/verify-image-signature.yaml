@@ -31,5 +31,5 @@ spec:
                 - keys:
                     publicKeys: |-
                       -----BEGIN PUBLIC KEY-----
-                      REPLACED BY scripts/setup.sh WITH THE CONTENT OF cosign.pub
+                      PUBLIC KEY OF THE CI PIPELINE (content of cosign.pub)
                       -----END PUBLIC KEY-----

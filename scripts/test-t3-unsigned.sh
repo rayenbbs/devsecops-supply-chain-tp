@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # T3: build an image by hand, push it, kubectl apply. Expected: Kyverno refuses it (no Cosign signature).
-# Needs the local cluster of scripts/kind-up.sh.
+# Needs a local Kind cluster with Kyverno and the policies of kyverno/.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 PLACEHOLDER="ghcr.io/REPLACE_OWNER/devsecops-tp-app@sha256:0000000000000000000000000000000000000000000000000000000000000000"
